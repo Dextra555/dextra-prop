@@ -134,7 +134,16 @@
                     <div class="col-sm-3">
                           <input type="text" name="area" value="{{ isset($info->area) ? stripslashes($info->area) : null }}" class="form-control">
                     </div>
-                    <label class="col-sm-2 col-form-label">{{trans('words.furnishing')}}                    
+                    <label class="col-sm-2 col-form-label">Property Expired On
+                    </label>
+                    <div class="col-sm-3">
+                    <input type="date" name="property_expired_on" value="{{ isset($info->property_expired_on) ? date('Y-m-d', strtotime($info->property_expired_on)) : null }}" class="form-control">    
+                    </div>
+                    
+                  </div>    
+
+                  <div class="form-group row">
+                    <label class="col-sm-3 col-form-label">{{trans('words.furnishing')}}                    
                     </label>
                     <div class="col-sm-3">
                     <select class="form-control" name="furnishing" id="furnishing">                               

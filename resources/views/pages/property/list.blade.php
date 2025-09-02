@@ -469,12 +469,12 @@
     .chip-sale.active { background: var(--sale); }
     .chip-rent.active { background: var(--rent); }
     .chip-all.active { background: #111; }
-    .icon-btn { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; border:1px solid #e9e9e9; background:#fff; cursor:pointer; }
-    .icon-btn:hover { background:#f7f7f7; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; border:1px solid #e9e9e9; background:#fff; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+    .icon-btn:hover { background:#f7f7f7; box-shadow:0 4px 12px rgba(0,0,0,0.08); }
 
     /* Bottom-right floating locate button */
-    .map-locate-floating { background:#111; color:#fff; border-radius:999px; padding:10px 14px; font-weight:700; font-size:12px; box-shadow:0 8px 20px rgba(0,0,0,.18); cursor:pointer; display:flex; align-items:center; gap:8px; }
-    .map-locate-floating:hover { background:#000; }
+    .map-locate-floating { background:#111; color:#fff; border-radius:999px; padding:10px 15px; font-weight:700; font-size:13px; box-shadow:0 8px 24px rgba(0,0,0,.18); cursor:pointer; display:flex; align-items:center; gap:8px; }
+    .map-locate-floating:hover { background:#000; box-shadow:0 12px 30px rgba(0,0,0,.25); }
     .leaflet-bottom.leaflet-right .map-locate-floating { margin: 12px; }
 
     /* Custom cluster style */
@@ -519,6 +519,9 @@
       margin-left: calc(-50vw + 50%);
       margin-right: calc(-50vw + 50%);
       z-index: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
     }
 
     .fullscreen-map {
@@ -806,6 +809,8 @@
       .feature-item {
         font-size: 12px;
       }
+      .map-toolbar { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px; }
+      .map-toolbar input[type="text"] { width: 100%; max-width: 250px; }
     }
 
     @media (max-width: 576px) {
@@ -822,6 +827,7 @@
         font-size: 12px;
         padding: 6px 12px;
       }
+      .map-legend { display: none; } /* Hide legend on very small screens if it clutters */
     }
 
     /* Modern Property Cards - List View */
@@ -1086,7 +1092,7 @@
       // Default center; will try current position, then fit bounds from data
       var light = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, attribution: '&copy; OpenStreetMap & CARTO' });
       var dark  = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',  { maxZoom: 20, attribution: '&copy; OpenStreetMap & CARTO' });
-      var map = L.map('homeMap', { zoomAnimation: true, worldCopyJump:true, layers:[light] }).setView([20.5937, 78.9629], 4);
+      var map = L.map('homeMap', { zoomAnimation: true, worldCopyJump:true, layers:[light] });
       var baseLayers = { 'Light': light, 'Dark': dark };
 
       // Utils
@@ -1122,7 +1128,6 @@
       // Ensure proper sizing on load and resize
       function refreshSize(){ try { map.invalidateSize(false); } catch(e){} }
       window.addEventListener('resize', refreshSize);
-      setTimeout(refreshSize, 50);
 
       var userPos = null; // [lat,lng]
       var currentMarker = null; // marker for current location
@@ -1133,11 +1138,20 @@
           var lat = pos.coords.latitude, lng = pos.coords.longitude;
           userPos = [lat, lng];
           map.setView([lat, lng], 13);
+          refreshSize();
           // Visual cue of current location
           L.circle([lat, lng], {radius: 200, color: '#2e7d32', fillColor:'#66bb6a', fillOpacity:0.2}).addTo(map);
           var currentIcon = L.divIcon({className:'current-loc-icon', html:'<span class="pulse"></span>', iconSize:[16,16], iconAnchor:[8,8]});
           currentMarker = L.marker([lat, lng], {title: 'You are here', icon: currentIcon, zIndexOffset:1000}).addTo(map);
-        }, function(){ /* ignore errors, keep default */ }, { enableHighAccuracy:true, maximumAge:60000, timeout:8000 });
+        }, function(){
+          // ignore errors, keep default view
+          map.setView([20.5937, 78.9629], 4);
+          refreshSize();
+        }, { enableHighAccuracy:true, maximumAge:60000, timeout:8000 });
+      } else {
+        // Geolocation not supported, use default view
+        map.setView([20.5937, 78.9629], 4);
+        refreshSize();
       }
 
       // Legend
@@ -1229,18 +1243,8 @@
         });
         if(filtered.length){ markers.addLayers(filtered); }
         syncListWithMapBounds();
-        // update URL state
-        try {
-          var b = map.getBounds();
-          updateQuery({
-            q: (q||'') ? q : null,
-            f: activeFilter==='all'? null : activeFilter,
-            z: map.getZoom(),
-            bbox: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(function(n){ return n.toFixed(6); }).join(',')
-          });
-        } catch(e){}
         // persist
-        try { localStorage.setItem('map_q', q||''); localStorage.setItem('map_f', activeFilter||'all'); } catch(e){}
+        // try { localStorage.setItem('map_q', q||''); localStorage.setItem('map_f', activeFilter||'all'); } catch(e){}
       }
 
       fetch("{{ url('properties/map-data') }}")
@@ -1288,22 +1292,22 @@
             var popup = ''
               + '<div class="popup-card" data-lat="'+lat+'" data-lng="'+lng+'" data-url="'+(p.url||'#')+'">'
               +   '<div class="popup-top">'
-              +     '<div style="position:relative">'
+              +     '<div style="position:relative; flex-shrink:0;">'
               +       '<img class="popup-img" src="'+(p.image||"{{ URL::asset('site_assets/images/no-image.png') }}")+'" alt="img">'
               +       '<div style="position:absolute;left:6px;bottom:6px;display:flex;gap:6px;align-items:center;">'
               +         '<span class="badge-purpose '+badgeCls+'">'+(purpose||'')+'</span>'
-              +         (price?('<span class="price" style="background:#fff;border-radius:8px;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.12)">'+price+'</span>'):'')
+              +         (price?('<span class="price" style="background:#fff;border-radius:8px;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.12); font-size:12px;">'+CURRENCY+price+'</span>'):'')
               +       '</div>'
               +     '</div>'
               +     '<div>'
               +       '<div class="popup-title">'+(p.title||'')+'</div>'
               +       '<div class="popup-sub">'
-              +         (addr?('<span style="color:#666">'+addr+'</span>'):'')
+              +         (addr?('<span style="color:#666; display:flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 11.5c.828 0 1.5.672 1.5 1.5S12.828 14.5 12 14.5s-1.5-.672-1.5-1.5.672-1.5 1.5-1.5z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 10c-1.38 0-2.5-1.12-2.5-2.5S10.62 7 12 7s2.5 1.12 2.5 2.5S13.38 12 12 12z" fill="currentColor"></path></svg>'+addr+'</span>'):'')
               +       '</div>'
               +       '<div class="popup-feats">'
               +         (beds?('<span class="feat-chip">🛏 '+beds+' Beds</span>'):'')
               +         (baths?('<span class="feat-chip">🛁 '+baths+' Baths</span>'):'')
-              +         (area?('<span class="feat-chip">📐 '+area+'</span>'):'')
+              +         (area?('<span class="feat-chip">📐 '+area+' sqft</span>'):'')
               +       '</div>'
               +     '</div>'
               +   '</div>'
@@ -1311,8 +1315,8 @@
               +     '<span class="dist-line" style="display:none"><span class="dist-val"></span></span>'
               +   '</div>'
               +   '<div class="popup-actions">'
-              +     '<a class="btn-ghost dir-link" href="#" target="_blank" rel="noopener">🧭 Directions</a>'
-              +     '<a class="btn-ghost copy-link" href="#">🔗 Copy Link</a>'
+              +     '<a class="btn-ghost dir-link" href="#" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Directions</a>'
+              +     '<a class="btn-ghost copy-link" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Copy Link</a>'
               +     '<a href="'+(p.url||'#')+'" class="btn-ghost btn-primary">View Details</a>'
               +   '</div>'
               + '</div>';
@@ -1367,9 +1371,8 @@
           applyFilters();
           // Always add markers to map since showProps is now true by default
           map.addLayer(markers);
-          if(bounds.isValid()){
+          if(bounds.isValid() && userPos === null){
             map.fitBounds(bounds, { padding:[30,30], animate:false });
-            setTimeout(refreshSize, 100);
           }
           el.classList.remove('loading');
 
@@ -1537,14 +1540,14 @@
       // Initialize state from URL/localStorage
       try {
         var qp = parseQuery();
-        var qInit = (qp.q ? decodeURIComponent(qp.q) : (localStorage.getItem('map_q')||''));
-        var fInit = (qp.f || localStorage.getItem('map_f') || 'all');
-        if(searchEl && qInit){ searchEl.value = qInit; }
-        q = (qInit||'').toLowerCase();
-        if(['all','sale','rent'].indexOf(fInit) >= 0){ setActiveChip(fInit); } else { setActiveChip('all'); }
-        if(qp.z){ var z = parseInt(qp.z,10); if(!isNaN(z)) map.setZoom(z); }
-        if(qp.bbox){ var parts = (qp.bbox+'').split(',').map(parseFloat); if(parts.length===4 && parts.every(function(n){return !isNaN(n);})){ var bb = L.latLngBounds([parts[0],parts[1]],[parts[2],parts[3]]); if(bb.isValid()) map.fitBounds(bb); }
-        }
+        // var qInit = (qp.q ? decodeURIComponent(qp.q) : (localStorage.getItem('map_q')||''));
+        // var fInit = (qp.f || localStorage.getItem('map_f') || 'all');
+        // if(searchEl && qInit){ searchEl.value = qInit; }
+        // q = (qInit||'').toLowerCase();
+        // if(['all','sale','rent'].indexOf(fInit) >= 0){ setActiveChip(fInit); } else { setActiveChip('all'); }
+        // if(qp.z){ var z = parseInt(qp.z,10); if(!isNaN(z)) map.setZoom(z); }
+        // if(qp.bbox){ var parts = (qp.bbox+'').split(',').map(parseFloat); if(parts.length===4 && parts.every(function(n){return !isNaN(n);})){ var bb = L.latLngBounds([parts[0],parts[1]],[parts[2],parts[3]]); if(bb.isValid()) map.fitBounds(bb); }
+        // }
       } catch(e){}
 
     }

@@ -7,12 +7,10 @@ use App\Location;
 use App\Property;
 use App\PropertyGallery;
 use App\User;
-
-
-
 use Illuminate\Http\Request;
 use Session;
 use Illuminate\Support\Str; 
+use Carbon\Carbon;
 
 class PropertyController extends MainAdminController
 {
@@ -110,25 +108,27 @@ class PropertyController extends MainAdminController
 
        if(!empty($inputs['id'])){
          $rule=array(
-               'user_id' => 'required|exists:users,id',
-                'type' => 'required',
-                'title' => 'required',
-                'location' => 'required'
-                );
-        
+            'user_id' => 'required|exists:users,id',
+            'type' => 'required',
+            'title' => 'required',
+            'location' => 'required',
+            'area' => 'nullable|string',
+            'property_expired_on' => 'nullable|date'
+            );
         }else
-        {
-            $rule=array(
+            {
+                $rule=array(
                     'user_id' => 'required|exists:users,id',
                     'type' => 'required',
                     'title' => 'required',
                     'location' => 'required',
+                    'area' => 'nullable|string',
+                    'property_expired_on' => 'nullable|date',
                     'image' => 'required'                               
-                     );
-        }
+                );
+            }
 
-         
-         $validator = \Validator::make($data,$rule);
+        $validator = \Validator::make($data,$rule);
  
         if ($validator->fails())
         {
@@ -160,6 +160,7 @@ class PropertyController extends MainAdminController
         $data_obj->bedrooms = $inputs['bedrooms']; 
         $data_obj->bathrooms = $inputs['bathrooms']; 
         $data_obj->area = $inputs['area']; 
+        $data_obj->property_expired_on = $inputs['property_expired_on'];
         $data_obj->furnishing = $inputs['furnishing']; 
         $data_obj->amenities = addslashes($inputs['amenities']);
         $data_obj->price = $inputs['price']; 
@@ -169,6 +170,13 @@ class PropertyController extends MainAdminController
         $data_obj->floor_plan_image = $inputs['floor_plan_image'];      
          
         $data_obj->status = $inputs['status']; 
+
+        if (!empty($inputs['property_expired_on'])) {
+            $expirationDate = Carbon::parse($inputs['property_expired_on']);
+            if ($expirationDate->isPast()) {
+                $data_obj->status = 0; // Set status to inactive
+            }
+        }
 
         // Auto-approve when created/updated from Admin panel
         $data_obj->approval_status = 'approved';
