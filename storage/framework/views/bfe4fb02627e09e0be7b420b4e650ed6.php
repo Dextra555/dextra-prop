@@ -1,0 +1,604 @@
+<!-- ===== Real Estate Preloader (Amaze Edition) ===== -->
+<div id="preloader" class="re-preloader amaze" aria-hidden="true">
+    <!-- animated backdrop layers -->
+    <div class="fx grid"></div>
+    <div class="fx aurora"></div>
+
+    <div class="re-wrap" role="status" aria-live="polite">
+        <!-- Pin + radar (SVG) -->
+        <svg class="pin-svg" viewBox="0 0 140 140" width="120" height="120" aria-label="Loading properties">
+            <!-- radar rings -->
+            <g class="radar">
+                <circle cx="70" cy="70" r="26" class="ring r1" />
+                <circle cx="70" cy="70" r="26" class="ring r2" />
+                <circle cx="70" cy="70" r="26" class="ring r3" />
+            </g>
+
+            <!-- shadow -->
+            <ellipse cx="70" cy="104" rx="18" ry="6" class="shadow" />
+
+            <!-- pin -->
+            <g class="pin">
+                <path class="pin-body"
+                    d="M70 28c-15 0-28 12.1-28 26.8 0 19.9 21.1 32.9 25.8 52.3.5 2.2 3.9 2.2 4.4 0C77 87.7 98 74.7 98 55.2 98 40.1 85 28 70 28z" />
+                <circle class="pin-core" cx="70" cy="54" r="8" />
+            </g>
+
+            <!-- success badge (appears on done) — locked to pin core at (70,54) -->
+            <g transform="translate(70,54)">
+                <g class="success">
+                    <circle class="badge" r="22" />
+                    <polyline class="tick" points="-8,0 -2,6 9,-7" />
+                    <g class="burst">
+                        <line x1="0" y1="-34" x2="0" y2="-44" />
+                        <line x1="24" y1="-24" x2="32" y2="-32" />
+                        <line x1="34" y1="0" x2="44" y2="0" />
+                        <line x1="24" y1="24" x2="32" y2="32" />
+                        <line x1="0" y1="34" x2="0" y2="44" />
+                        <line x1="-24" y1="24" x2="-32" y2="32" />
+                        <line x1="-34" y1="0" x2="-44" y2="0" />
+                        <line x1="-24" y1="-24" x2="-32" y2="-32" />
+                    </g>
+                </g>
+            </g>
+
+        </svg>
+
+        <p class="tagline">
+            Finding your dream home<span class="dots" aria-hidden="true"></span>
+        </p>
+        <p class="sub">Explore Top Properties Near You</p>
+    </div>
+</div>
+
+<style>
+    :root {
+        --brand: #D8232A;
+        /* <<< your accent */
+        --backdrop: rgba(255, 255, 255, .80);
+        /* overlay */
+        --ink: #141414;
+        --muted: #8e95a3;
+        --card1: #f3f5f7;
+        --card2: #ffffff;
+    }
+
+    .re-preloader.amaze {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: var(--backdrop);
+        backdrop-filter: saturate(115%) blur(3px);
+        transition: opacity .42s ease, visibility .42s ease;
+    }
+
+    .re-preloader.amaze.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    html.re-lock,
+    body.re-lock {
+        overflow: hidden
+    }
+
+    .re-wrap {
+        position: relative;
+        width: min(560px, 92vw);
+        display: grid;
+        gap: 14px;
+        place-items: center;
+    }
+
+    /* Background FX layers */
+    .fx {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .fx.grid {
+        --line: rgba(0, 0, 0, .06);
+        --line2: rgba(0, 0, 0, .03);
+        background:
+            repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 28px),
+            repeating-linear-gradient(0deg, var(--line2) 0 1px, transparent 1px 28px);
+        mask: radial-gradient(ellipse at center, #000 0%, #0008 40%, transparent 85%);
+        animation: pan 8s linear infinite;
+    }
+
+    .fx.aurora {
+        background:
+            radial-gradient(40% 30% at 20% 20%, rgba(216, 35, 42, .20), transparent 60%),
+            radial-gradient(35% 25% at 80% 30%, rgba(216, 35, 42, .12), transparent 65%),
+            radial-gradient(30% 25% at 50% 80%, rgba(216, 35, 42, .10), transparent 70%);
+        filter: blur(20px) saturate(120%);
+        animation: drift 14s ease-in-out infinite;
+    }
+
+    /* SVG */
+    .pin-svg {
+        overflow: visible;
+        display: block
+    }
+
+    .pin-body {
+        fill: var(--brand);
+        filter: drop-shadow(0 8px 20px rgba(216, 35, 42, .28))
+    }
+
+    .pin-core {
+        fill: #fff;
+        stroke: #fff;
+        stroke-width: 1
+    }
+
+    .shadow {
+        fill: rgba(0, 0, 0, .12);
+        filter: blur(.6px)
+    }
+
+    /* radar */
+    .radar .ring {
+        fill: none;
+        stroke: var(--brand);
+        stroke-width: 2;
+        opacity: 0;
+        transform-origin: 70px 70px
+    }
+
+    .r1 {
+        animation: radar 1.6s linear infinite .0s
+    }
+
+    .r2 {
+        animation: radar 1.6s linear infinite .33s
+    }
+
+    .r3 {
+        animation: radar 1.6s linear infinite .66s
+    }
+
+    /* motion */
+    .pin {
+        animation: float 2.2s ease-in-out infinite;
+        transform-origin: 70px 70px
+    }
+
+    .shadow {
+        animation: shadow 2.2s ease-in-out infinite
+    }
+
+    /* text */
+    .tagline {
+        margin: 4px 0 0;
+        font: 700 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+        color: var(--ink)
+    }
+
+    .tagline .dots {
+        display: inline-block;
+        width: 1.5ch;
+        text-align: left;
+        margin-left: .2ch;
+        animation: dots 1.1s steps(4, end) infinite
+    }
+
+    .sub {
+        margin: 0;
+        font: 500 12px/1.4 system-ui, -apple-system, Segoe UI, Roboto;
+        color: var(--muted)
+    }
+
+    /* SUCCESS STATE (morph to checkmark) */
+    .success {
+        opacity: 0;
+        transform: scale(.7);
+        transform-origin: center;
+        transform-box: fill-box;
+        /* ensures 'center' means the shape center */
+    }
+
+    .badge {
+        fill: #fff;
+        stroke: var(--brand);
+        stroke-width: 2;
+        filter: drop-shadow(0 6px 14px rgba(216, 35, 42, .22))
+    }
+
+    .tick {
+        fill: none;
+        stroke: var(--brand);
+        stroke-width: 3.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 0 60;
+    }
+
+    /* burst rays hidden initially */
+    .burst line {
+        stroke: var(--brand);
+        stroke-width: 2;
+        stroke-linecap: round;
+        opacity: 0;
+    }
+
+    /* When done */
+    .re-preloader.amaze.done .radar .ring,
+    .re-preloader.amaze.done .pin,
+    .re-preloader.amaze.done .shadow {
+        animation: none;
+        opacity: 0;
+    }
+
+    .re-preloader.amaze.done .pin-svg .pin-body,
+    .re-preloader.amaze.done .pin-svg .pin-core {
+        transition: transform .35s ease, opacity .35s ease;
+        transform: scale(.9);
+        opacity: 0;
+    }
+
+    .re-preloader.amaze.done .success {
+        animation: pop .38s ease forwards .12s;
+    }
+
+    .re-preloader.amaze.done .tick {
+        animation: dash .5s ease .22s forwards;
+    }
+
+    .re-preloader.amaze.done .burst line {
+        animation: burst .45s ease .34s forwards;
+    }
+
+    /* Animations */
+    @keyframes radar {
+        0% {
+            transform: scale(.6);
+            opacity: .45
+        }
+
+        100% {
+            transform: scale(1.25);
+            opacity: 0
+        }
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0)
+        }
+
+        50% {
+            transform: translateY(-8px)
+        }
+    }
+
+    @keyframes shadow {
+
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: .35
+        }
+
+        50% {
+            transform: scale(.9);
+            opacity: .18
+        }
+    }
+
+    @keyframes dots {
+        0% {
+            content: ""
+        }
+
+        25% {
+            content: "."
+        }
+
+        50% {
+            content: ".."
+        }
+
+        75% {
+            content: "..."
+        }
+    }
+
+    @keyframes pan {
+        0% {
+            background-position: 0 0, 0 0
+        }
+
+        100% {
+            background-position: 200px 140px, 0 0
+        }
+    }
+
+    @keyframes drift {
+        0% {
+            transform: translateY(0) rotate(0deg)
+        }
+
+        50% {
+            transform: translateY(-6px) rotate(6deg)
+        }
+
+        100% {
+            transform: translateY(0) rotate(0deg)
+        }
+    }
+
+    @keyframes pop {
+        0% {
+            opacity: 0;
+            transform: scale(.7)
+        }
+
+        100% {
+            opacity: 1;
+            transform: scale(1)
+        }
+    }
+
+    @keyframes dash {
+        0% {
+            stroke-dasharray: 0 60
+        }
+
+        100% {
+            stroke-dasharray: 60 0
+        }
+    }
+
+    @keyframes burst {
+        0% {
+            opacity: 0;
+            transform: scale(.8)
+        }
+
+        100% {
+            opacity: 1;
+            transform: scale(1.1)
+        }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+
+        .fx.grid,
+        .fx.aurora,
+        .radar .ring,
+        .pin,
+        .shadow,
+        .tagline .dots {
+            animation: none !important
+        }
+    }
+
+    /* Dark mode */
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --backdrop: rgba(20, 20, 20, .78);
+            --ink: #e8ebf1;
+            --muted: #a9b1bd;
+            --card1: #2a2a2a;
+            --card2: #353535
+        }
+
+        .fx.grid {
+            --line: rgba(255, 255, 255, .08);
+            --line2: rgba(255, 255, 255, .04);
+        }
+
+        .badge {
+            fill: #1c1c1c
+        }
+    }
+</style>
+
+<script>
+    /* Lock scroll immediately */
+    document.documentElement.classList.add('re-lock');
+    document.body.classList.add('re-lock');
+
+    /* On window load: show success, then fade and remove */
+    window.addEventListener('load', function() {
+        const pre = document.getElementById('preloader');
+        if (!pre) return;
+
+        // Switch to "found" animation (pin -> check)
+        pre.classList.add('done');
+
+        // allow the success animation to play, then hide
+        setTimeout(() => {
+            pre.classList.add('hidden');
+            document.documentElement.classList.remove('re-lock');
+            document.body.classList.remove('re-lock');
+            setTimeout(() => pre.remove(), 480);
+        }, 800);
+    });
+
+    /* Failsafe: hide even if 'load' never fires (slow 3rd-party) */
+    setTimeout(() => {
+        const pre = document.getElementById('preloader');
+        if (pre && !pre.classList.contains('hidden')) {
+            pre.classList.add('done');
+            setTimeout(() => {
+                pre.classList.add('hidden');
+                document.documentElement.classList.remove('re-lock');
+                document.body.classList.remove('re-lock');
+                setTimeout(() => pre.remove(), 480);
+            }, 800);
+        }
+    }, 7000);
+</script>
+<!-- ===== /Real Estate Preloader (Amaze Edition) ===== -->
+
+
+<!--header starts-->
+<header class="header transparent scroll-hide">
+    <!--Main Menu starts-->
+    <div class="vfx-site-navbar-area vfx2">
+        <div class="container">
+            <div class="site-navbar">
+                <div class="row align-items-center">
+                    <div class="col-lg-2 col-md-5 col-6">
+
+                        <?php if(getcong('site_logo')): ?>
+                            <a href="<?php echo e(URL::to('/')); ?>" title="logo" class="navbar-brand"><img
+                                    src="<?php echo e(URL::asset('/' . getcong('site_logo'))); ?>" alt="logo" title="logo"
+                                    class="img-fluid"></a>
+                        <?php else: ?>
+                            <a href="<?php echo e(URL::to('/')); ?>" title="logo" class="navbar-brand"><img
+                                    src="<?php echo e(URL::asset('site_assets/images/site_logo.png')); ?>" alt="logo"
+                                    title="logo" class="img-fluid"></a>
+                        <?php endif; ?>
+
+                    </div>
+                    <div class="col-lg-7 col-md-1 col-1 order-2 order-lg-1 pl-xs-0 nav-menu-mobile">
+                        <nav class="site-navigation text-left">
+                            <div class="container">
+                                <ul class="site-menu vfx-clone-navigation d-none d-lg-block">
+                                    <li><a class="<?php echo e(classActivePathSite('')); ?>" href="<?php echo e(URL::to('/')); ?>"
+                                            title="<?php echo e(trans('words.home')); ?>"><?php echo e(trans('words.home')); ?></a></li>
+
+                                    
+
+                                    <li><a class="<?php echo e(classActivePathSite('properties')); ?>"
+                                            href="<?php echo e(URL::to('/properties')); ?>"
+                                            title="<?php echo e(trans('words.property_text')); ?>"><?php echo e(trans('words.property_text')); ?></a>
+                                    </li>
+
+                                    <li><a class="<?php echo e(classActivePathSite('pricing')); ?>"
+                                            href="<?php echo e(URL::to('/pricing')); ?>"
+                                            title="<?php echo e(trans('words.pricing')); ?>"><?php echo e(trans('words.pricing')); ?></a>
+                                    </li>
+
+                                    <li>
+                                        <a class="menu-highlight playbtn" href="<?php echo e(URL::to('post-property')); ?>"
+                                            title="<?php echo e(trans('words.pricing')); ?>"
+                                            style="background:#fae1e1;color:#d8232a;font-weight:700;border-radius:6px;padding:4px 9px;">
+                                            Post Property <span class="bg-success text-white"
+                                                style="font-size: 10px;padding:0px 3px; letter-spacing:1px;">FREE</span>
+                                        </a>
+                                    </li>
+                                    
+
+                                    
+                                </ul>
+                            </div>
+                        </nav>
+                        <div class="vfx-lg-none sm-right"> <a href="#" class="mobile-bar js-menu-toggle"
+                                title="menu"> <span class="lnr lnr-menu"></span> </a> </div>
+                        <!--mobile-menu starts -->
+                        <div class="vfx-mobile-navigation-menu">
+                            <div class="vfx-mobile-navigation-menu-header">
+                                <div class="vfx-mobile-navigation-menu-close js-menu-toggle"> <span
+                                        class="lnr lnr-cross"></span> </div>
+                            </div>
+                            <div class="vfx-mobile-navigation-menu-body"></div>
+                        </div>
+                        <!--mobile-menu ends-->
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-5 order-1 order-lg-2 text-right pr-xs-0">
+
+                        <?php if(Auth::check()): ?>
+                            <div class="header-button">
+                                <div class="vfx-header-button-item js-sidebar-btn">
+                                    <?php if(Auth::User()->user_image and file_exists(public_path('upload/' . Auth::User()->user_image))): ?>
+                                        <img src="<?php echo e(URL::asset('upload/' . Auth::User()->user_image)); ?>"
+                                            alt="profile_img" title="<?php echo e(Auth::User()->name); ?>" id="userPic">
+                                    <?php else: ?>
+                                        <img src="<?php echo e(URL::asset('site_assets/images/user-avatar.png')); ?>"
+                                            alt="profile_img" title="<?php echo e(Auth::User()->name); ?>" id="userPic">
+                                    <?php endif; ?>
+
+                                    <span>Hi, <?php echo e(Str::limit(Auth::User()->name, 6)); ?> <i
+                                            class="ion-arrow-down-b"></i></span>
+                                </div>
+                                <div class="vfx-setting-menu vfx-js-right-sidebar d-none d-lg-block">
+                                    <div class="vfx-account-dropdown-item">
+                                        <div class="vfx-account-dropdown-item-area">
+                                            <a href="<?php echo e(URL::to('dashboard')); ?>"
+                                                title="<?php echo e(trans('words.dashboard_text')); ?>"><i
+                                                    class="ion-ios-speedometer-outline"></i>
+                                                <?php echo e(trans('words.dashboard_text')); ?></a>
+                                        </div>
+                                        <?php if(Auth::User()->usertype == 'User'): ?>
+                                            <div class="vfx-account-dropdown-item-area">
+                                                <a href="<?php echo e(URL::to('user/property')); ?>"
+                                                    title="<?php echo e(trans('words.my_properties')); ?>"><i
+                                                        class="ion-social-buffer-outline"></i>
+                                                    <?php echo e(trans('words.my_properties')); ?></a>
+                                            </div>
+                                            <div class="vfx-account-dropdown-item-area">
+                                                <a href="<?php echo e(URL::to('user/property/add')); ?>"
+                                                    title="<?php echo e(trans('words.add_properties')); ?>"><i
+                                                        class="ion-ios-plus-outline"></i>
+                                                    <?php echo e(trans('words.add_properties')); ?></a>
+                                            </div>
+                                        <?php endif; ?>
+                                        <div class="vfx-account-dropdown-item-area">
+                                            <a href="<?php echo e(URL::to('user/favourites')); ?>"
+                                                title="<?php echo e(trans('words.favourite_properties')); ?>"><i
+                                                    class="ionicons ion-android-favorite-outline"></i>
+                                                <?php echo e(trans('words.favourite_properties')); ?></a>
+                                        </div>
+
+                                        <div class="vfx-account-dropdown-item-area">
+                                            <a href="<?php echo e(URL::to('profile')); ?>"
+                                                title="<?php echo e(trans('words.profile')); ?>"><i
+                                                    class="ionicons ion-person"></i> <?php echo e(trans('words.profile')); ?></a>
+                                        </div>
+                                        <div class="vfx-account-dropdown-item-area">
+                                            <a href="<?php echo e(URL::to('logout')); ?>" title="<?php echo e(trans('words.logout')); ?>"><i
+                                                    class="ionicons ion-log-out"></i> <?php echo e(trans('words.logout')); ?></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <div class="vfx-menu-btn">
+                                <ul class="user-btn vfx2">
+                                    <li><a href="<?php echo e(URL::to('/login')); ?>" title="<?php echo e(trans('words.login_text')); ?>"><i
+                                                class="lnr lnr-user"></i><span
+                                                class="user-login-text"><?php echo e(trans('words.login_text')); ?></span></a>
+                                    </li>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--Main Menu ends-->
+</header>
+<!--Header ends-->
+<style>
+    .playbtn {
+        animation: pulse-highlight 1.2s infinite;
+        /* border: 1px solid transparent; */
+    }
+
+    @keyframes pulse-highlight {
+        0% {
+            box-shadow: 0 0 0 0 rgba(245, 8, 8, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 12px rgba(255, 229, 152, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(255, 229, 152, 0);
+        }
+    }
+</style>
+<?php /**PATH C:\Users\USER\Documents\Floor Locator\floorlocator-20-09-2025\floorlocator\resources\views/_particles/header.blade.php ENDPATH**/ ?>
